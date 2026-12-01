@@ -1,56 +1,50 @@
 # Librería Creativa
 
-Proyecto organizado en dos aplicaciones independientes:
+Sistema web para la gestión de catálogo, editoriales y registro de ventas de una librería.
 
-- `Frontend/`: interfaz React/Vite.
-- `Backend/`: API REST Express/Sequelize.
+## Estructura del proyecto
 
-La API se conecta a una base MySQL/MariaDB existente.
+- `Frontend/`: Interfaz web desarrollada con React y Vite.
+- `Backend/`: API REST construida con Node.js, Express y Sequelize.
+- `libreria.sql`: Script con la estructura de tablas y datos iniciales para MySQL/MariaDB.
 
 ## Requisitos
 
-- Node.js 20 o posterior.
-- MySQL/MariaDB con la base `libreria` y sus tablas creadas a partir del esquema del proyecto.
+- Node.js (versión 20 o superior)
+- Servidor MySQL o MariaDB (XAMPP, Laragon o instalación local)
 
-El backend usa las tablas `editoriales`, `libros`, `niveles`, `usuarios`, `ventas` y `detalle_ventas`. Los modelos usan `timestamps: false` y nombres de tabla explícitos. El servidor no ejecuta `sequelize.sync()` ni crea, modifica o elimina tablas. La tabla `resenas` puede seguir en MySQL, pero no se usa en esta aplicación.
+## Instalación y configuración
 
-## Configuración
+1. Instala las dependencias desde la carpeta raíz del proyecto:
+   ```bash
+   npm install
+   ```
 
-Instala las dependencias de ambos espacios de trabajo desde la raíz:
+2. Crea la base de datos `libreria` en MySQL e importa el archivo `libreria.sql`.
 
-```powershell
-npm install
-```
+3. Crea el archivo `Backend/.env` tomando como plantilla `Backend/.env.example` y coloca tus datos de conexión local (`DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USER` y `DB_PASSWORD`).
 
-Copia `Backend/.env.example` como `Backend/.env` y edita los valores de conexión:
+## Cómo ejecutar el proyecto
 
-```powershell
-Copy-Item Backend/.env.example Backend/.env
-```
+Para levantar tanto el **Backend** como el **Frontend** al mismo tiempo con un solo comando desde la raíz, ejecuta:
 
-Configura `DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USER` y `DB_PASSWORD` según tu instalación local. No compartas ni subas `Backend/.env`; está excluido por `.gitignore`.
-
-## Iniciar en desarrollo
-
-Para iniciar la API y el frontend juntos:
-
-```powershell
+```bash
 npm run dev:all
 ```
 
-También puedes iniciar cada aplicación por separado desde la raíz:
+Una vez iniciado, abre en tu navegador `http://localhost:5173` (el servidor API corre en paralelo en el puerto `3001`).
 
-```powershell
-npm run server:dev
-```
+*(Opcional)* Si necesitas iniciar cada parte por separado en dos terminales distintas:
+- **Backend:** `npm run server:dev`
+- **Frontend:** `npm run dev`
 
-En otra terminal, inicia el frontend con `npm run dev`. Abre la dirección que muestra Vite, normalmente `http://localhost:5173`. Vite reenvía las solicitudes `/api` al servidor local en el puerto `3001`. La API comprueba la conexión al arrancar; `GET /api/health` permite comprobarla también.
+## Módulos incluidos
 
-## Funcionalidades conectadas
+- **Panel principal:** Vista general con estadísticas, ingresos del mes, ventas recientes y libros más vendidos.
+- **Catálogo:** Creación, edición, búsqueda, filtrado y eliminación de libros.
+- **Editoriales:** Gestión de editoriales y conteo de libros registrados por cada una.
+- **Ventas:** Registro de ventas con validación y descuento automático de stock, historial y resumen mensual.
 
-- Catálogo: listar, buscar, filtrar, crear, editar y eliminar libros.
-- Editoriales: listar con conteo de libros, buscar, crear, editar y eliminar.
-- Ventas: listar historial, resumen mensual, libros más vendidos y registrar una venta con detalle; el stock se valida y descuenta dentro de una transacción.
-- Panel: conteos, ingresos del mes, ventas recientes y libros más vendidos.
+## Autor
 
-La API solo escucha en `127.0.0.1` por defecto. No incluye autenticación: mantenla local y agrega autenticación/autorización antes de publicarla en Internet. En un despliegue, configura `HOST`, `CLIENT_ORIGIN` y `VITE_API_URL` de acuerdo con los dominios reales.
+Proyecto creado por **Ariel Jarem Villarroel Gonzales**.
