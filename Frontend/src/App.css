@@ -1,0 +1,8 @@
+@import "tailwindcss";
+@theme {
+    --color-primary: #af1763;
+    --color-secondary: #191c24;
+}
+body {
+    font-family: 'Lora', serif;
+}

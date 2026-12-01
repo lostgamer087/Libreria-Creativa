@@ -1,0 +1,21 @@
+{
+  "name": "libreria-creativa",
+  "version": "1.0.0",
+  "private": true,
+  "workspaces": [
+    "Backend",
+    "Frontend"
+  ],
+  "scripts": {
+    "dev": "npm run dev --workspace frontend",
+    "build": "npm run build --workspace frontend",
+    "lint": "npm run lint --workspace frontend",
+    "preview": "npm run preview --workspace frontend",
+    "server": "npm run start --workspace backend",
+    "server:dev": "npm run dev --workspace backend",
+    "dev:all": "concurrently --kill-others --names API,WEB \"npm run dev --workspace backend\" \"npm run dev --workspace frontend\""
+  },
+  "devDependencies": {
+    "concurrently": "^10.0.7"
+  }
+}
