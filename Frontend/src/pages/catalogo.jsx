@@ -150,8 +150,8 @@ const Catalogo = () => {
             )}
 
             {modalAbierto && (
-                <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4">
-                    <form onSubmit={guardarLibro} className="bg-[#16171d] border border-gray-700 rounded-lg w-full max-w-lg p-6">
+                <div className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-black/70 p-3 sm:items-center sm:p-4">
+                    <form onSubmit={guardarLibro} className="my-auto max-h-[calc(100dvh-1.5rem)] w-full max-w-lg overflow-y-auto rounded-lg border border-gray-700 bg-[#16171d] p-5 sm:max-h-[calc(100dvh-2rem)] sm:p-6">
                         <h2 className="text-xl font-bold mb-5">{libroActual ? "Editar libro" : "Nuevo libro"}</h2>
                         {error && <p role="alert" className="mb-3 text-red-300">{error}</p>}
                         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">

@@ -1,23 +1,24 @@
-import { 
-    AiOutlineMail, 
-    AiOutlineBell, 
-    AiOutlineMenu 
-} from "react-icons/ai";
+import { AiOutlineMail, AiOutlineBell, AiOutlineMenu } from "react-icons/ai";
 
-const Topbar = () => {
+const Topbar = ({ isMenuOpen, onMenuClick }) => {
     return (
-        <header className="bg-white h-20 border-b border-gray-300 flex items-center justify-between px-6 w-full">
-            
-            {/* IZQUIERDA: Texto de Bienvenida */}
-            <div className="text-xl font-bold text-gray-700">
+        <header className="flex h-16 w-full shrink-0 items-center justify-between border-b border-gray-300 bg-white px-4 sm:h-20 sm:px-6">
+            <div className="flex items-center gap-3 text-lg font-bold text-gray-700 sm:text-xl">
+                <button
+                    type="button"
+                    onClick={onMenuClick}
+                    className="rounded p-2 text-gray-600 hover:bg-gray-100 md:hidden"
+                    aria-label={isMenuOpen ? "Cerrar menú" : "Abrir menú"}
+                    aria-expanded={isMenuOpen}
+                    aria-controls="sidebar-navigation"
+                >
+                    <AiOutlineMenu />
+                </button>
                 Bienvenido
             </div>
             
-            {/* DERECHA: Iconos + Perfil */}
-            <div className="flex items-center gap-6">
-                
-                {/* 1. Bloque de Iconos (Correo, Campana, 3 líneas) */}
-                <div className="flex items-center gap-5 text-gray-500 text-2xl">
+            <div className="flex items-center gap-3 sm:gap-6">
+                <div className="hidden items-center gap-5 text-2xl text-gray-500 sm:flex">
                     <button className="hover:text-primary transition-colors">
                         <AiOutlineMail />
                     </button>
@@ -26,30 +27,20 @@ const Topbar = () => {
                         <AiOutlineBell />
                     </button>
                     
-                    <button className="hover:text-primary transition-colors">
-                        <AiOutlineMenu />
-                    </button>
                 </div>
 
-                {/* Línea divisoria vertical para separar iconos del perfil */}
-                <div className="h-8 w-px bg-gray-300 mx-2"></div>
+                <div className="hidden h-8 w-px bg-gray-300 sm:block"></div>
 
-                {/* 2. Bloque de Perfil (Nombres + Avatar) */}
-                <div className="flex items-center gap-3">
-                    
-                    {/* Textos del perfil (alineados a la derecha para que se vea más ordenado) */}
-                    <div className="flex flex-col text-right">
+                <div className="flex items-center gap-2 sm:gap-3">
+                    <div className="hidden flex-col text-right sm:flex">
                         <span className="font-bold text-sm text-gray-800">Ariel</span>
                         <span className="text-xs text-gray-500">Administrador</span>
                     </div>
 
-                    {/* Avatar (sin el punto verde) */}
-                    <div className="bg-secondary w-10 h-10 rounded-full flex items-center justify-center text-white font-bold">
+                    <div className="flex h-9 w-9 items-center justify-center rounded-full bg-secondary font-bold text-white sm:h-10 sm:w-10">
                         A
                     </div>
-                    
                 </div>
-
             </div>
         </header>
     )

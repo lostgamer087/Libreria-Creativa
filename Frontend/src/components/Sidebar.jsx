@@ -5,14 +5,17 @@ import { MdOutlineLibraryBooks } from "react-icons/md";
 import logoLibreria from '../assets/logo.png'; 
 import { NavLink } from 'react-router-dom';
 
-const Sidebar = () => {
+const Sidebar = ({ isOpen, onClose }) => {
     const navLinkClass = ({ isActive }) => 
         isActive 
             ? "bg-black/20 h-10 flex items-center justify-center gap-4 rounded-md" 
             : "h-10 flex items-center justify-center gap-4 hover:bg-white/10 transition-colors rounded-md cursor-pointer";
 
     return (
-        <aside className="bg-primary w-64 h-screen flex flex-col">
+        <aside
+            id="sidebar-navigation"
+            className={`fixed inset-y-0 left-0 z-50 flex h-dvh w-64 flex-col bg-primary transition-transform duration-200 md:static md:z-auto md:h-screen md:translate-x-0 ${isOpen ? "translate-x-0" : "-translate-x-full"}`}
+        >
             
             <div className="bg-white h-20 border-b border-gray-300 flex items-center justify-center p-1">
                 <img 
@@ -38,22 +41,22 @@ const Sidebar = () => {
                     LIBRERÍA
                 </div>
     
-                <NavLink to='/' className={navLinkClass}>
+                <NavLink to='/' className={navLinkClass} onClick={onClose}>
                     <MdOutlineSpaceDashboard color="ffffff" />
                     <span className="text-white font-medium">Panel Principal</span>
                 </NavLink>
                 
-                <NavLink to="/editoriales" className={navLinkClass}>
+                <NavLink to="/editoriales" className={navLinkClass} onClick={onClose}>
                     <FaPersonChalkboard color="ffffff" />
                     <span className="text-white">Editoriales</span>
                 </NavLink>
                 
-                <NavLink to="/catalogo" className={navLinkClass}>
+                <NavLink to="/catalogo" className={navLinkClass} onClick={onClose}>
                     <FaBook color="ffffff" />
                     <span className="text-white">Catálogo</span>
                 </NavLink>
                 
-                <NavLink to="/ventas" className={navLinkClass}>
+                <NavLink to="/ventas" className={navLinkClass} onClick={onClose}>
                     <MdOutlineLibraryBooks color="ffffff" />
                     <span className="text-white">Ventas</span>
                 </NavLink>

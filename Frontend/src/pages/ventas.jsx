@@ -168,8 +168,8 @@ const Ventas = () => {
             </section>
 
             {modalAbierto && (
-                <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4">
-                    <form onSubmit={registrarVenta} className="bg-[#16171d] border border-gray-700 rounded-lg w-full max-w-lg">
+                <div className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-black/70 p-3 sm:items-center sm:p-4">
+                    <form onSubmit={registrarVenta} className="my-auto max-h-[calc(100dvh-1.5rem)] w-full max-w-lg overflow-y-auto rounded-lg border border-gray-700 bg-[#16171d] sm:max-h-[calc(100dvh-2rem)]">
                         <div className="p-5 border-b border-gray-700"><h2 className="text-xl font-bold">Registrar Nueva Venta</h2></div>
                         <div className="p-6 flex flex-col gap-4">
                             <label className="flex items-center gap-2 text-sm text-gray-300">
