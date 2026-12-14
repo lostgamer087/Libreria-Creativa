@@ -1,5 +1,5 @@
 import { col, fn, literal, Op } from 'sequelize';
-import { Cliente, DetalleVenta, Libro, Venta } from '../models/index.js';
+import { Cliente, DetalleVenta, Libro, Venta } from '../modelos/index.js';
 
 export const obtenerDashboard = async (_req, res) => {
   const comienzoMes = new Date();

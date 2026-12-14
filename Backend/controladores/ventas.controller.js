@@ -1,8 +1,8 @@
 import { Op } from 'sequelize';
 import { sequelize } from '../database.js';
 import { createInvoicePdf } from '../invoice.js';
-import { Cliente, DetalleVenta, Libro, Venta } from '../models/index.js';
-import { badRequest, notFound } from '../utils/httpErrors.js';
+import { Cliente, DetalleVenta, Libro, Venta } from '../modelos/index.js';
+import { badRequest, notFound } from '../utilidades/httpErrors.js';
 
 export const listarVentas = async (_req, res) => {
   const ventas = await Venta.findAll({

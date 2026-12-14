@@ -1,12 +1,12 @@
 import cors from 'cors';
 import express from 'express';
 import { sequelize } from './database.js';
-import asyncRoute from './middleware/asyncRoute.js';
-import dashboardRoutes from './routes/dashboard.routes.js';
-import editorialesRoutes from './routes/editoriales.routes.js';
-import librosRoutes from './routes/libros.routes.js';
-import ventasRoutes from './routes/ventas.routes.js';
-import { notFound } from './utils/httpErrors.js';
+import asyncRoute from './middlewares/asyncRoute.js';
+import dashboardRoutes from './rutas/dashboard.routes.js';
+import editorialesRoutes from './rutas/editoriales.routes.js';
+import librosRoutes from './rutas/libros.routes.js';
+import ventasRoutes from './rutas/ventas.routes.js';
+import { notFound } from './utilidades/httpErrors.js';
 
 const app = express();
 

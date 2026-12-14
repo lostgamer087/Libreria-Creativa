@@ -1,10 +1,10 @@
 import { Router } from 'express';
-import asyncRoute from '../middleware/asyncRoute.js';
+import asyncRoute from '../middlewares/asyncRoute.js';
 import {
   crearVenta,
   descargarComprobante,
   listarVentas,
-} from '../controllers/ventas.controller.js';
+} from '../controladores/ventas.controller.js';
 
 const router = Router();
 

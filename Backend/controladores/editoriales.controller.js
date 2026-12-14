@@ -1,6 +1,6 @@
 import { col, fn } from 'sequelize';
-import { Editorial, Libro } from '../models/index.js';
-import { badRequest, notFound } from '../utils/httpErrors.js';
+import { Editorial, Libro } from '../modelos/index.js';
+import { badRequest, notFound } from '../utilidades/httpErrors.js';
 
 export const listarEditoriales = async (_req, res) => {
   const editoriales = await Editorial.findAll({

@@ -1,11 +1,11 @@
 import { Router } from 'express';
-import asyncRoute from '../middleware/asyncRoute.js';
+import asyncRoute from '../middlewares/asyncRoute.js';
 import {
   actualizarEditorial,
   crearEditorial,
   eliminarEditorial,
   listarEditoriales,
-} from '../controllers/editoriales.controller.js';
+} from '../controladores/editoriales.controller.js';
 
 const router = Router();
 
