@@ -127,6 +127,7 @@ const Catalogo = () => {
                         <article key={libro.id} className="bg-black/20 rounded-lg border border-gray-700/50 overflow-hidden flex flex-col">
                             <div className="h-40 bg-gray-800 flex items-center justify-center relative">
                                 <FaBookOpen className="text-5xl text-white/30" />
+                                {/* Muestra el aviso cuando el stock del libro llegó a cero. */}
                                 {Number(libro.stock) === 0 && <span className="absolute top-2 right-2 bg-red-600 text-white text-xs font-bold px-2 py-1 rounded">AGOTADO</span>}
                             </div>
                             <div className="p-4 flex-1 flex flex-col">

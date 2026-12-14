@@ -2,11 +2,12 @@ import cors from 'cors';
 import express from 'express';
 import { col, fn, Op, literal } from 'sequelize';
 import { sequelize } from './database.js';
+import { createInvoicePdf } from './invoice.js';
 import {
   DetalleVenta,
   Editorial,
   Libro,
-  Usuario,
+  Cliente,
   Venta,
 } from './models.js';
 
@@ -143,21 +144,11 @@ app.delete('/api/editoriales/:id', asyncRoute(async (req, res) => {
   res.status(204).end();
 }));
 
-// Usuarios: obtiene los socios activos disponibles para registrar ventas.
-app.get('/api/usuarios', asyncRoute(async (_req, res) => {
-  const usuarios = await Usuario.findAll({
-    where: { estado: 'Activo' },
-    attributes: ['id', 'nombre', 'email'],
-    order: [['nombre', 'ASC']],
-  });
-  res.json(usuarios);
-}));
-
-// Ventas: consulta el historial y registra ventas con sus detalles.
+// Consulta el historial de ventas con sus clientes y artículos.
 app.get('/api/ventas', asyncRoute(async (_req, res) => {
   const ventas = await Venta.findAll({
     include: [
-      { model: Usuario, as: 'usuario', attributes: ['id', 'nombre'] },
+      { model: Cliente, as: 'cliente', attributes: ['id', 'nombre', 'ci'] },
       {
         model: DetalleVenta,
         as: 'detalles',
@@ -170,13 +161,50 @@ app.get('/api/ventas', asyncRoute(async (_req, res) => {
   res.json(ventas);
 }));
 
+// Genera un comprobante PDF usando los datos guardados de la venta.
+app.get('/api/ventas/:id/comprobante', asyncRoute(async (req, res) => {
+  const ventaId = Number(req.params.id);
+  if (!Number.isInteger(ventaId) || ventaId < 1) throw badRequest('El número de venta no es válido.');
+
+  const venta = await Venta.findByPk(ventaId, {
+    include: [{
+      model: DetalleVenta,
+      as: 'detalles',
+      include: [{ model: Libro, as: 'libro', attributes: ['titulo'] }],
+    }],
+  });
+  if (!venta) throw notFound('No se encontró la venta.');
+
+  const pdf = await createInvoicePdf(venta.toJSON());
+  res.set({
+    'Content-Type': 'application/pdf',
+    'Content-Disposition': `attachment; filename="comprobante-venta-${venta.id}.pdf"`,
+    'Cache-Control': 'no-store',
+  });
+  res.send(pdf);
+}));
+
+// Registra la venta con un cliente identificado por CI o de forma anónima.
 app.post('/api/ventas', asyncRoute(async (req, res) => {
-  const { usuario_id, items } = req.body;
-  if (!Number.isInteger(Number(usuario_id)) || !Array.isArray(items) || items.length === 0) {
-    throw badRequest('Selecciona un socio y agrega al menos un libro a la venta.');
+  const { cliente: clienteBody, items } = req.body;
+  if (!Array.isArray(items) || items.length === 0) {
+    throw badRequest('Agrega al menos un libro a la venta.');
   }
-  const usuario = await Usuario.findOne({ where: { id: usuario_id, estado: 'Activo' } });
-  if (!usuario) throw badRequest('El socio no existe o no está activo.');
+
+  // Sin cliente, la venta es anónima; si se identifica, se requieren CI y nombre.
+  let datosCliente = null;
+  if (clienteBody !== undefined && clienteBody !== null) {
+    if (typeof clienteBody !== 'object' || Array.isArray(clienteBody)) {
+      throw badRequest('Los datos del cliente no son válidos.');
+    }
+    const ci = typeof clienteBody.ci === 'string' ? clienteBody.ci.trim() : '';
+    const nombre = typeof clienteBody.nombre === 'string' ? clienteBody.nombre.trim() : '';
+    if (!ci || !nombre) throw badRequest('El CI y el nombre completo del cliente son obligatorios.');
+    if (ci.length > 30 || nombre.length > 255) {
+      throw badRequest('El CI o el nombre del cliente excede el máximo permitido.');
+    }
+    datosCliente = { ci, nombre };
+  }
 
   const ids = items.map((item) => Number(item.libro_id));
   if (ids.some((id) => !Number.isInteger(id)) ||
@@ -187,7 +215,22 @@ app.post('/api/ventas', asyncRoute(async (req, res) => {
     throw badRequest('No repitas un libro en la misma venta.');
   }
 
+  // Mantiene el cliente, la venta, los detalles y el stock en una sola transacción.
+  let clienteNuevo = false;
   const venta = await sequelize.transaction(async (transaction) => {
+    let cliente = null;
+    if (datosCliente) {
+      // Reutiliza el registro por CI o crea uno para próximas compras.
+      [cliente, clienteNuevo] = await Cliente.findOrCreate({
+        where: { ci: datosCliente.ci },
+        defaults: datosCliente,
+        transaction,
+      });
+      if (!clienteNuevo && cliente.nombre !== datosCliente.nombre) {
+        await cliente.update({ nombre: datosCliente.nombre }, { transaction });
+      }
+    }
+
     const libros = await Libro.findAll({
       where: { id: { [Op.in]: ids } },
       transaction,
@@ -203,10 +246,14 @@ app.post('/api/ventas', asyncRoute(async (req, res) => {
       total += Number(libro.precio) * cantidad;
       return { libro, cantidad, precio_unitario: libro.precio };
     });
+    // El total se calcula con precios y stock obtenidos de la base de datos.
     if (!Number.isFinite(total) || total > 99999999.99) throw badRequest('El total excede el límite permitido.');
 
+    // Guarda los datos en la venta para mantenerlos aunque luego cambie el cliente.
     const nuevaVenta = await Venta.create({
-      usuario_id: usuario.id,
+      cliente_id: cliente?.id || null,
+      ci_cliente: datosCliente?.ci || null,
+      nombre_cliente: datosCliente?.nombre || null,
       total: total.toFixed(2),
     }, { transaction });
     for (const { libro, cantidad, precio_unitario } of detalles) {
@@ -223,7 +270,7 @@ app.post('/api/ventas', asyncRoute(async (req, res) => {
 
   const ventaConDetalles = await Venta.findByPk(venta.id, {
     include: [
-      { model: Usuario, as: 'usuario', attributes: ['id', 'nombre'] },
+      { model: Cliente, as: 'cliente', attributes: ['id', 'nombre', 'ci'] },
       {
         model: DetalleVenta,
         as: 'detalles',
@@ -231,24 +278,24 @@ app.post('/api/ventas', asyncRoute(async (req, res) => {
       },
     ],
   });
-  res.status(201).json(ventaConDetalles);
+  res.status(201).json({ ...ventaConDetalles.toJSON(), clienteNuevo });
 }));
 
-// Dashboard: calcula conteos, ingresos y resumenes para el panel principal.
+// Resumen mensual y libros más vendidos que se muestran en el panel de ventas.
 app.get('/api/dashboard', asyncRoute(async (_req, res) => {
   const comienzoMes = new Date();
   comienzoMes.setDate(1);
   comienzoMes.setHours(0, 0, 0, 0);
 
-  const [libros, usuarios, ventasMes, ingresos, recientes, masVendidos] = await Promise.all([
+  const [libros, clientes, ventasMes, ingresos, recientes, masVendidos] = await Promise.all([
     Libro.count(),
-    Usuario.count({ where: { estado: 'Activo' } }),
+    Cliente.count(),
     Venta.count({ where: { fecha: { [Op.gte]: comienzoMes } } }),
     Venta.sum('total', { where: { fecha: { [Op.gte]: comienzoMes } } }),
     Venta.findAll({
       limit: 5,
       order: [['fecha', 'DESC']],
-      include: [{ model: Usuario, as: 'usuario', attributes: ['nombre'] }],
+      include: [{ model: Cliente, as: 'cliente', attributes: ['nombre', 'ci'] }],
     }),
     DetalleVenta.findAll({
       attributes: ['libro_id', [fn('SUM', col('cantidad')), 'unidadesVendidas']],
@@ -259,7 +306,7 @@ app.get('/api/dashboard', asyncRoute(async (_req, res) => {
     }),
   ]);
 
-  res.json({ libros, usuarios, ventasMes, ingresos: Number(ingresos || 0), recientes, masVendidos });
+  res.json({ libros, clientes, ventasMes, ingresos: Number(ingresos || 0), recientes, masVendidos });
 }));
 
 // Devuelve 404 cuando la solicitud no coincide con ninguna ruta.

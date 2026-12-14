@@ -17,7 +17,7 @@ const Dashboard = () => {
     const tarjetas = datos ? [
         { titulo: "Libros en Catálogo", valor: datos.libros, icono: <FaBook className="text-blue-400 text-xl" /> },
         { titulo: "Ingresos del Mes", valor: `Bs. ${Number(datos.ingresos).toFixed(2)}`, icono: <FaMoneyBillWave className="text-green-400 text-xl" /> },
-        { titulo: "Socios Activos", valor: datos.usuarios, icono: <FaUsers className="text-purple-400 text-xl" /> },
+        { titulo: "Clientes Registrados", valor: datos.clientes, icono: <FaUsers className="text-purple-400 text-xl" /> },
         { titulo: "Ventas del Mes", valor: datos.ventasMes, icono: <FaFileInvoiceDollar className="text-orange-400 text-xl" /> },
     ] : [];
 
@@ -47,7 +47,7 @@ const Dashboard = () => {
                                     {datos.recientes.map((venta) => (
                                         <div key={venta.id} className="flex flex-wrap items-center gap-3 border-b border-gray-700/50 pb-3 last:border-0">
                                             <span className="font-mono text-gray-300">Venta #{venta.id}</span>
-                                            <span className="text-gray-400">{venta.usuario?.nombre || "Sin cliente"}</span>
+                                            <span className="text-gray-400">{venta.nombre_cliente || venta.cliente?.nombre || "Venta anónima"}</span>
                                             <span className="ml-auto text-sm font-bold">Bs. {Number(venta.total).toFixed(2)}</span>
                                             <span className="text-xs text-gray-500">{new Date(venta.fecha).toLocaleDateString("es-ES")}</span>
                                         </div>

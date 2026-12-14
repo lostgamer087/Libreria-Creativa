@@ -83,7 +83,7 @@ const Editoriales = () => {
             {error && <p role="alert" className="mb-4 rounded border border-red-500/40 bg-red-500/10 p-3 text-red-300">{error}</p>}
             <div className="mb-8 relative w-full md:w-96">
                 <FaSearch className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" />
-                <input type="search" value={busqueda} onChange={(event) => setBusqueda(event.target.value)} placeholder="Buscar editorial o país..." className="w-full bg-black/20 border border-gray-700/50 text-sm rounded-md pl-10 pr-4 py-2.5 text-white" />
+                <input type="search" value={busqueda} onChange={(event) => setBusqueda(event.target.value)} placeholder="Buscar editorial" className="w-full bg-black/20 border border-gray-700/50 text-sm rounded-md pl-10 pr-4 py-2.5 text-white" />
             </div>
 
             {cargando ? <p className="text-gray-400">Cargando editoriales…</p> : filtradas.length === 0 ? (

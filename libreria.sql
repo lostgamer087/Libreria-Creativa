@@ -42,7 +42,8 @@ CREATE TABLE `detalle_ventas` (
 INSERT INTO `detalle_ventas` (`id`, `venta_id`, `libro_id`, `cantidad`, `precio_unitario`) VALUES
 (1, 1, 2, 1, 195.00),
 (2, 2, 3, 3, 150.00),
-(3, 3, 10, 2, 210.00);
+(3, 3, 10, 2, 210.00),
+(4, 4, 8, 2, 185.00);
 
 -- --------------------------------------------------------
 
@@ -99,7 +100,7 @@ INSERT INTO `libros` (`id`, `titulo`, `autor`, `categoria`, `precio`, `stock`, `
 (5, 'El Padrino', 'Mario Puzo', 'Ficción', 135.00, 40, 3),
 (6, 'El adversario', 'Emmanuel Carrère', 'Literatura', 148.00, 8, 4),
 (7, 'Los detectives salvajes', 'Roberto Bolaño', 'Novela', 190.00, 4, 4),
-(8, 'El infinito en un junco', 'Irene Vallejo', 'Ensayo', 185.00, 10, 5),
+(8, 'El infinito en un junco', 'Irene Vallejo', 'Ensayo', 185.00, 8, 5),
 (9, 'Una breve historia del tiempo', 'Stephen Hawking', 'Ciencia', 165.00, 6, 6),
 (10, 'Sapiens: De animales a dioses', 'Yuval Noah Harari', 'Historia', 210.00, 10, 7),
 (11, 'Cumbres borrascosas', 'Emily Brontë', 'Clasicos', 220.00, 8, 5);
@@ -107,74 +108,28 @@ INSERT INTO `libros` (`id`, `titulo`, `autor`, `categoria`, `precio`, `stock`, `
 -- --------------------------------------------------------
 
 --
--- Estructura de tabla para la tabla `niveles`
+-- Estructura de tabla para la tabla `clientes`
 --
 
-CREATE TABLE `niveles` (
+CREATE TABLE `clientes` (
   `id` int(11) NOT NULL,
-  `nombre` varchar(100) NOT NULL,
-  `puntos_minimos` int(11) NOT NULL,
-  `descuento_porcentaje` decimal(5,2) NOT NULL DEFAULT 0.00
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
-
---
--- Volcado de datos para la tabla `niveles`
---
-
-INSERT INTO `niveles` (`id`, `nombre`, `puntos_minimos`, `descuento_porcentaje`) VALUES
-(1, 'Nuevo', 0, 0.00),
-(2, 'Lector Frecuente', 100, 5.00),
-(3, 'VIP', 500, 10.00);
-
--- --------------------------------------------------------
-
---
--- Estructura de tabla para la tabla `resenas`
---
-
-CREATE TABLE `resenas` (
-  `id` int(11) NOT NULL,
-  `usuario_id` int(11) NOT NULL,
-  `libro_id` int(11) NOT NULL,
-  `calificacion` int(11) NOT NULL,
-  `comentario` text DEFAULT NULL,
-  `likes` int(11) NOT NULL DEFAULT 0,
-  `fecha` timestamp NULL DEFAULT current_timestamp()
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
-
---
--- Volcado de datos para la tabla `resenas`
---
-
-INSERT INTO `resenas` (`id`, `usuario_id`, `libro_id`, `calificacion`, `comentario`, `likes`, `fecha`) VALUES
-(1, 1, 1, 5, 'Un libro que me cambió la vida, muy práctico.', 12, '2026-09-18 19:47:21'),
-(2, 2, 2, 4, 'Excelente introducción a JS, aunque se pone complejo.', 5, '2026-09-18 19:47:21'),
-(3, 3, 3, 5, 'Un clásico imperdible de la ciencia ficción.', 24, '2026-09-18 19:47:21');
-
--- --------------------------------------------------------
-
---
--- Estructura de tabla para la tabla `usuarios`
---
-
-CREATE TABLE `usuarios` (
-  `id` int(11) NOT NULL,
+  `ci` varchar(30) DEFAULT NULL,
   `nombre` varchar(255) NOT NULL,
-  `email` varchar(255) NOT NULL,
-  `nivel_id` int(11) NOT NULL,
-  `puntos` int(11) NOT NULL DEFAULT 0,
-  `estado` enum('Activo','Inactivo','Suspendido') NOT NULL DEFAULT 'Activo',
+  `email` varchar(255) DEFAULT NULL,
   `fecha_registro` timestamp NULL DEFAULT current_timestamp()
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 --
--- Volcado de datos para la tabla `usuarios`
+-- Volcado de datos para la tabla `clientes`
 --
 
-INSERT INTO `usuarios` (`id`, `nombre`, `email`, `nivel_id`, `puntos`, `estado`, `fecha_registro`) VALUES
-(1, 'Carlos Mendoza', 'carlos.m@email.com', 2, 150, 'Activo', '2026-11-23 16:20:43'),
-(2, 'Lucía Ramos', 'lucia.r@email.com', 1, 20, 'Activo', '2026-11-23 16:20:43'),
-(3, 'Mario Vargas', 'mario.v@email.com', 3, 500, 'Activo', '2026-11-23 16:20:43');
+INSERT INTO `clientes` (`id`, `ci`, `nombre`, `email`, `fecha_registro`) VALUES
+(1, '900000001', 'Carlos Mendoza', 'carlos.m@email.com', '2026-11-23 16:20:43'),
+(2, '900000002', 'Lucía Ramos', 'lucia.r@email.com', '2026-11-23 16:20:43'),
+(3, '900000003', 'Mario Vargas', 'mario.v@email.com', '2026-11-23 16:20:43'),
+(4, '900000004', 'Andrea Silva', 'andrea.silva@example.test', CURRENT_TIMESTAMP),
+(5, '900000005', 'Mateo Ruiz', 'mateo.ruiz@example.test', CURRENT_TIMESTAMP),
+(6, '900000006', 'Lucía Paredes', 'lucia.paredes@example.test', CURRENT_TIMESTAMP);
 
 -- --------------------------------------------------------
 
@@ -184,7 +139,9 @@ INSERT INTO `usuarios` (`id`, `nombre`, `email`, `nivel_id`, `puntos`, `estado`,
 
 CREATE TABLE `ventas` (
   `id` int(11) NOT NULL,
-  `usuario_id` int(11) DEFAULT NULL,
+  `cliente_id` int(11) DEFAULT NULL,
+  `ci_cliente` varchar(30) DEFAULT NULL,
+  `nombre_cliente` varchar(255) DEFAULT NULL,
   `fecha` timestamp NULL DEFAULT current_timestamp(),
   `total` decimal(10,2) NOT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
@@ -193,10 +150,11 @@ CREATE TABLE `ventas` (
 -- Volcado de datos para la tabla `ventas`
 --
 
-INSERT INTO `ventas` (`id`, `usuario_id`, `fecha`, `total`) VALUES
-(1, 2, '2026-09-18 19:40:45', 195.00),
-(2, 3, '2026-09-18 19:51:25', 450.00),
-(3, 2, '2026-11-26 17:42:43', 420.00);
+INSERT INTO `ventas` (`id`, `cliente_id`, `ci_cliente`, `nombre_cliente`, `fecha`, `total`) VALUES
+(1, 2, NULL, 'Lucía Ramos', '2026-09-18 19:40:45', 195.00),
+(2, 3, NULL, 'Mario Vargas', '2026-09-18 19:51:25', 450.00),
+(3, 2, NULL, 'Lucía Ramos', '2026-11-26 17:42:43', 420.00),
+(4, 3, NULL, 'Mario Vargas', '2026-12-13 22:16:54', 370.00);
 
 --
 -- Índices para tablas volcadas
@@ -224,34 +182,19 @@ ALTER TABLE `libros`
   ADD KEY `editorial_id` (`editorial_id`);
 
 --
--- Indices de la tabla `niveles`
+-- Indices de la tabla `clientes`
 --
-ALTER TABLE `niveles`
+ALTER TABLE `clientes`
   ADD PRIMARY KEY (`id`),
-  ADD UNIQUE KEY `nombre` (`nombre`);
-
---
--- Indices de la tabla `resenas`
---
-ALTER TABLE `resenas`
-  ADD PRIMARY KEY (`id`),
-  ADD UNIQUE KEY `usuario_id` (`usuario_id`,`libro_id`),
-  ADD KEY `libro_id` (`libro_id`);
-
---
--- Indices de la tabla `usuarios`
---
-ALTER TABLE `usuarios`
-  ADD PRIMARY KEY (`id`),
-  ADD UNIQUE KEY `email` (`email`),
-  ADD KEY `nivel_id` (`nivel_id`);
+  ADD UNIQUE KEY `ci` (`ci`),
+  ADD UNIQUE KEY `email` (`email`);
 
 --
 -- Indices de la tabla `ventas`
 --
 ALTER TABLE `ventas`
   ADD PRIMARY KEY (`id`),
-  ADD KEY `usuario_id` (`usuario_id`);
+  ADD KEY `cliente_id` (`cliente_id`);
 
 --
 -- AUTO_INCREMENT de las tablas volcadas
@@ -261,7 +204,7 @@ ALTER TABLE `ventas`
 -- AUTO_INCREMENT de la tabla `detalle_ventas`
 --
 ALTER TABLE `detalle_ventas`
-  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=4;
+  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=5;
 
 --
 -- AUTO_INCREMENT de la tabla `editoriales`
@@ -276,28 +219,16 @@ ALTER TABLE `libros`
   MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=12;
 
 --
--- AUTO_INCREMENT de la tabla `niveles`
+-- AUTO_INCREMENT de la tabla `clientes`
 --
-ALTER TABLE `niveles`
-  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=4;
-
---
--- AUTO_INCREMENT de la tabla `resenas`
---
-ALTER TABLE `resenas`
-  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=4;
-
---
--- AUTO_INCREMENT de la tabla `usuarios`
---
-ALTER TABLE `usuarios`
-  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=4;
+ALTER TABLE `clientes`
+  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=7;
 
 --
 -- AUTO_INCREMENT de la tabla `ventas`
 --
 ALTER TABLE `ventas`
-  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=4;
+  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=5;
 
 --
 -- Restricciones para tablas volcadas
@@ -316,24 +247,10 @@ ALTER TABLE `detalle_ventas`
 ALTER TABLE `libros`
   ADD CONSTRAINT `libros_ibfk_1` FOREIGN KEY (`editorial_id`) REFERENCES `editoriales` (`id`) ON DELETE SET NULL;
 
---
--- Filtros para la tabla `resenas`
---
-ALTER TABLE `resenas`
-  ADD CONSTRAINT `resenas_ibfk_1` FOREIGN KEY (`usuario_id`) REFERENCES `usuarios` (`id`) ON DELETE CASCADE,
-  ADD CONSTRAINT `resenas_ibfk_2` FOREIGN KEY (`libro_id`) REFERENCES `libros` (`id`) ON DELETE CASCADE;
-
---
--- Filtros para la tabla `usuarios`
---
-ALTER TABLE `usuarios`
-  ADD CONSTRAINT `usuarios_ibfk_1` FOREIGN KEY (`nivel_id`) REFERENCES `niveles` (`id`);
-
---
 -- Filtros para la tabla `ventas`
 --
 ALTER TABLE `ventas`
-  ADD CONSTRAINT `ventas_ibfk_1` FOREIGN KEY (`usuario_id`) REFERENCES `usuarios` (`id`) ON DELETE SET NULL;
+  ADD CONSTRAINT `ventas_ibfk_1` FOREIGN KEY (`cliente_id`) REFERENCES `clientes` (`id`) ON DELETE SET NULL;
 COMMIT;
 
 /*!40101 SET CHARACTER_SET_CLIENT=@OLD_CHARACTER_SET_CLIENT */;

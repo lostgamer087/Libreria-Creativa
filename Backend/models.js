@@ -25,27 +25,21 @@ export const Libro = sequelize.define('Libro', {
   editorial_id: DataTypes.INTEGER,
 }, tableOptions('libros'));
 
-export const Nivel = sequelize.define('Nivel', {
+// Cada CI identifica un cliente que puede reutilizarse en futuras ventas.
+export const Cliente = sequelize.define('Cliente', {
   id: { type: DataTypes.INTEGER, primaryKey: true, autoIncrement: true },
-  nombre: DataTypes.STRING(100),
-  puntos_minimos: DataTypes.INTEGER,
-  descuento_porcentaje: DataTypes.DECIMAL(5, 2),
-}, tableOptions('niveles'));
-
-export const Usuario = sequelize.define('Usuario', {
-  id: { type: DataTypes.INTEGER, primaryKey: true, autoIncrement: true },
+  ci: DataTypes.STRING(30),
   nombre: DataTypes.STRING(255),
   email: DataTypes.STRING(255),
-  nivel_id: DataTypes.INTEGER,
-  puntos: { type: DataTypes.INTEGER, defaultValue: 0 },
-  estado: { type: DataTypes.ENUM('Activo', 'Inactivo', 'Suspendido'), defaultValue: 'Activo' },
   fecha_registro: { type: DataTypes.DATE, defaultValue: DataTypes.NOW },
-}, tableOptions('usuarios'));
+}, tableOptions('clientes'));
 
-// Venta guarda el encabezado; DetalleVenta guarda los libros de esa venta.
+// La venta conserva una copia del nombre y CI usados al facturar.
 export const Venta = sequelize.define('Venta', {
   id: { type: DataTypes.INTEGER, primaryKey: true, autoIncrement: true },
-  usuario_id: DataTypes.INTEGER,
+  cliente_id: DataTypes.INTEGER,
+  ci_cliente: DataTypes.STRING(30),
+  nombre_cliente: DataTypes.STRING(255),
   fecha: { type: DataTypes.DATE, defaultValue: DataTypes.NOW },
   total: DataTypes.DECIMAL(10, 2),
 }, tableOptions('ventas'));
@@ -62,11 +56,8 @@ export const DetalleVenta = sequelize.define('DetalleVenta', {
 Editorial.hasMany(Libro, { foreignKey: 'editorial_id', as: 'libros' });
 Libro.belongsTo(Editorial, { foreignKey: 'editorial_id', as: 'editorial' });
 
-Nivel.hasMany(Usuario, { foreignKey: 'nivel_id', as: 'usuarios' });
-Usuario.belongsTo(Nivel, { foreignKey: 'nivel_id', as: 'nivel' });
-
-Usuario.hasMany(Venta, { foreignKey: 'usuario_id', as: 'ventas' });
-Venta.belongsTo(Usuario, { foreignKey: 'usuario_id', as: 'usuario' });
+Cliente.hasMany(Venta, { foreignKey: 'cliente_id', as: 'ventas' });
+Venta.belongsTo(Cliente, { foreignKey: 'cliente_id', as: 'cliente' });
 
 Venta.hasMany(DetalleVenta, { foreignKey: 'venta_id', as: 'detalles' });
 DetalleVenta.belongsTo(Venta, { foreignKey: 'venta_id', as: 'venta' });

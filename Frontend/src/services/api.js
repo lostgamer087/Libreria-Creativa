@@ -16,3 +16,29 @@ export async function apiRequest(path, options = {}) {
   }
   return data;
 }
+
+export async function downloadInvoice(saleId) {
+  const response = await fetch(`${API_BASE_URL}/ventas/${saleId}/comprobante`);
+  if (!response.ok) {
+    let message = `No se pudo descargar el comprobante (${response.status}).`;
+    try {
+      const data = await response.json();
+      if (data.error) message = data.error;
+    } catch {
+      // Conserva el mensaje HTTP cuando la respuesta de error no es JSON.
+    }
+    throw new Error(message);
+  }
+
+  const pdf = await response.blob();
+  if (pdf.size === 0) throw new Error('El comprobante PDF está vacío.');
+
+  const url = URL.createObjectURL(pdf);
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = `comprobante-venta-${saleId}.pdf`;
+  document.body.append(link);
+  link.click();
+  link.remove();
+  window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
