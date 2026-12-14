@@ -6,6 +6,10 @@ Sistema web para la gestión de catálogo, editoriales y registro de ventas de u
 
 - `Frontend/`: Interfaz web desarrollada con React y Vite.
 - `Backend/`: API REST construida con Node.js, Express y Sequelize.
+- `Backend/models/`: modelos de la base de datos y sus relaciones.
+- `Backend/controllers/`: lógica que procesa las solicitudes de la API.
+- `Backend/routes/`: endpoints que conectan las URLs con sus controladores.
+- `Backend/middleware/` y `Backend/utils/`: utilidades compartidas para rutas y errores.
 - `libreria.sql`: Script con la estructura de tablas y datos iniciales para MySQL/MariaDB.
 
 ## Requisitos
